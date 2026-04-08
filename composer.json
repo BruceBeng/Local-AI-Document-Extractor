@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "brubeng/local-ai-document-extractor",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A privacy-first, Local AI powered document data extraction system using Ollama and Tesseract OCR.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
