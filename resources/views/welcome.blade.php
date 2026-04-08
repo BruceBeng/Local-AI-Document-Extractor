@@ -273,5 +273,12 @@
         @if (Route::has('login'))
             <div class="h-14.5 hidden lg:block"></div>
         @endif
+
+        <footer class="mt-8 mb-4 text-center text-slate-400">
+            <a href="https://www.linkedin.com/in/otsile-otshabeng-44855818a/" target="_blank" class="hover:text-indigo-600 transition-colors">
+                <p class="text-xs font-bold uppercase tracking-widest mb-1">Developed by Brubeng</p>
+                <p class="text-[10px] uppercase tracking-tighter opacity-50">Local AI Document Extractor v1.0.0</p>
+            </a>
+        </footer>
     </body>
 </html>

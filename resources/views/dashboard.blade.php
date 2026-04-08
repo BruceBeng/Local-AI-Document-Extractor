@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IDMS Data Extractor</title>
+    <title>Local AI Document Extractor</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -24,8 +24,8 @@
     <div class="max-w-[90%] mx-auto px-4 py-12">
         <!-- Header -->
         <header class="mb-12 text-center">
-            <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 mb-2 text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">IDMS Data Extractor</h1>
-            <p class="text-slate-500 text-lg">Integrated Data Management System - Advanced Document Intelligence</p>
+            <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 mb-2 text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">Local AI Document Extractor</h1>
+            <p class="text-slate-500 text-lg">Privacy-First Document Intelligence Powered by Local AI</p>
         </header>
 
         <!-- Main Content -->
@@ -124,7 +124,7 @@
                         <!-- Modal Footer -->
                         <div class="px-8 py-5 border-t border-slate-50 bg-slate-50/50 flex items-center justify-between">
                             <div class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                                Output validated against IDMS Schema V1.2
+                                Output validated against Extraction Schema V1.0
                             </div>
                             <div class="flex space-x-2">
                                 <span class="px-3 py-1.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-widest rounded-lg border border-emerald-200">JSON Valid</span>
@@ -135,6 +135,23 @@
                 </div>
             </div>
         </div>
+
+        <!-- Footer Signature -->
+        <footer class="mt-16 pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center text-slate-400">
+            <div class="mb-4 md:mb-0">
+                <p class="text-xs font-bold uppercase tracking-widest">© 2026 Local AI Document Extractor</p>
+            </div>
+            <div class="flex items-center space-x-6">
+                <div class="text-right">
+                    <p class="text-sm font-bold text-slate-600">Developed by Brubeng</p>
+                    <p class="text-[10px] font-medium uppercase tracking-tighter">System Version 1.0.0</p>
+                </div>
+                <div class="h-8 w-px bg-slate-100 hidden md:block"></div>
+                <a href="https://www.linkedin.com/in/otsile-otshabeng-44855818a/" target="_blank" class="flex items-center space-x-2 text-indigo-600/50 hover:text-indigo-600 transition-colors">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                </a>
+            </div>
+        </footer>
     </div>
 
     <!-- Scripts -->
