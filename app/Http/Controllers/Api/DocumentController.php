@@ -42,6 +42,8 @@ class DocumentController extends Controller
             'filename' => $filename,
             'file_path' => $path,
             'status' => 'uploaded',
+            'extraction_schema' => $request->extraction_schema,
+            'extraction_rules' => $request->extraction_rules,
         ]);
 
         // Dispatch the background job

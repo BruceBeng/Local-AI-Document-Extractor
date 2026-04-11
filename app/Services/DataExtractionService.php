@@ -39,8 +39,9 @@ class DataExtractionService
             $chunks = $this->chunker->chunkText($text);
             $document->update(['progress' => 20]);
 
-            // 3. Define the schema
-            $schema = $this->getSchema();
+            // 3. Get the defined schema and rules
+            $schema = $document->extraction_schema ?? $this->getDefaultSchema();
+            $rules = $document->extraction_rules ?? [];
 
             // 4. Send each chunk to LLM and collect results
             $allResults = [];
@@ -52,7 +53,7 @@ class DataExtractionService
                 
                 while (!$success && $retryCount < 2) {
                     try {
-                        $result = $this->llm->extractData($chunk, $schema);
+                        $result = $this->llm->extractData($chunk, $schema, $rules);
                         $allResults[] = $result;
                         $success = true;
                     } catch (Exception $e) {
@@ -91,9 +92,9 @@ class DataExtractionService
     }
 
     /**
-     * Define the target schema for extraction.
+     * Get the default target schema for extraction if none provided.
      */
-    protected function getSchema(): string
+    protected function getDefaultSchema(): string
     {
         return json_encode([
             "document_type" => "string",
@@ -115,38 +116,59 @@ class DataExtractionService
     }
 
     /**
-     * Merge multiple extraction results into a single cohesive structure.
+     * Merge multiple extraction results into a single cohesive structure generically.
      */
     protected function mergeResults(array $results): array
     {
         if (empty($results)) return [];
 
-        $final = [
-            'document_type' => $results[0]['document_type'] ?? 'unknown',
-            'entities' => [],
-            'sections' => [],
-        ];
+        $final = [];
 
         foreach ($results as $result) {
-            // Merge entities (avoid duplicates by name/type)
-            if (isset($result['entities'])) {
-                foreach ($result['entities'] as $entity) {
-                    $key = ($entity['name'] ?? '') . '|' . ($entity['type'] ?? '');
-                    $final['entities'][$key] = $entity;
-                }
-            }
+            if (!is_array($result)) continue;
+            $final = $this->deepMerge($final, $result);
+        }
 
-            // Merge sections
-            if (isset($result['sections'])) {
-                foreach ($result['sections'] as $section) {
-                    $final['sections'][] = $section;
+        return $final;
+    }
+
+    /**
+     * Recursively merge two arrays, concatenating lists and merging associative maps.
+     */
+    protected function deepMerge(array $target, array $source): array
+    {
+        foreach ($source as $key => $value) {
+            if (is_array($value) && isset($target[$key]) && is_array($target[$key])) {
+                if (array_is_list($value) && array_is_list($target[$key])) {
+                    // Merge lists (append)
+                    $target[$key] = array_merge($target[$key], $value);
+                    
+                    // Deduplicate if it's a simple list of strings/numbers
+                    if ($this->isSimpleList($target[$key])) {
+                        $target[$key] = array_values(array_unique($target[$key], SORT_REGULAR));
+                    }
+                } else {
+                    // Merge associative arrays
+                    $target[$key] = $this->deepMerge($target[$key], $value);
+                }
+            } else {
+                // Overwrite if new value is not null, or target value is null
+                if ($value !== null) {
+                    $target[$key] = $value;
                 }
             }
         }
+        return $target;
+    }
 
-        // Convert entities associative array back to indexed
-        $final['entities'] = array_values($final['entities']);
-
-        return $final;
+    /**
+     * Check if a list contains only scalar values.
+     */
+    protected function isSimpleList(array $list): bool
+    {
+        foreach ($list as $item) {
+            if (is_array($item) || is_object($item)) return false;
+        }
+        return true;
     }
 }

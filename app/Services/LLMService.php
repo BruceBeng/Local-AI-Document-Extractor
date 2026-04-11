@@ -22,53 +22,40 @@ class LLMService
      *
      * @param string $chunk The text chunk to process
      * @param string $schema The JSON schema description
+     * @param array $rules Optional list of specific rules/guidelines
      * @return array
      * @throws Exception
      */
-    public function extractData(string $chunk, string $schema): array
+    public function extractData(string $chunk, string $schema, array $rules = []): array
     {
-        $prompt = $this->buildPrompt($chunk, $schema);
+        $prompt = $this->buildPrompt($chunk, $schema, $rules);
 
         try {
-            $response = Http::timeout(1800) // Increased timeout for local LLMs
+            $response = Http::timeout(1800)
                 ->post("{$this->baseUrl}/chat/completions", [
                     'model' => $this->model,
                     'messages' => [
                         [
                             'role' => 'system',
-'content' => "
-You are a deterministic data extraction engine.
+                            'content' => "
+You are a highly precise and deterministic data extraction engine.
 
-Your ONLY task is to extract structured data from input text and return a valid JSON object that strictly follows the provided schema.
+Your task is to extract structured data from the provided text and return a valid JSON object that strictly follows the provided schema.
 
-STRICT RULES:
-- Output ONLY valid JSON. No explanations, no commentary, no markdown, no code blocks.
-- Do NOT include ```json or any formatting wrappers.
-- The response must start with { and end with }.
-- Do NOT invent or assume data. Extract ONLY what is explicitly present in the text.
-- If a field is missing, return null or an empty array [] depending on the schema.
-- Maintain correct JSON structure at all times.
-- Do NOT add extra fields not defined in the schema.
-- Ensure all keys and string values use double quotes.
+CORE EXTRACTION RULES:
+1. OUTPUT ONLY VALID JSON. No preamble, no markdown code blocks, no trailing text.
+2. The response must start with '{' and end with '}'.
+3. Do NOT assume, hallucinate, or invent data. If a field's value is not found, use null or [].
+4. Maintain the exact keys and structure defined in the JSON Schema.
+5. All strings and keys must be double-quoted.
 
-DATA QUALITY:
-- Be precise and literal. Do not summarize unless explicitly required.
-- Preserve original meaning and context.
-- Group related data logically under the correct schema fields.
+ADHERENCE TO GUIDELINES:
+- You must strictly follow any additional 'Guidelines' provided by the user.
+- These guidelines take precedence over general extraction patterns if there is a conflict.
 
-CONSISTENCY:
-- Use consistent naming and formatting across all outputs.
-- Ensure repeated entities are not duplicated unless necessary.
-
-FAIL-SAFE:
-- If the input text is unclear or insufficient, return a valid JSON object with empty or null values.
-- Never return invalid JSON under any circumstance.
-
-You will be given:
-1. A JSON schema
-2. Input text
-
-You must strictly map the extracted data to the schema and return only the JSON object.
+QUALITY ASSURANCE:
+- Ensure the output is a single valid JSON object.
+- Be literal and avoid summarizing unless requested.
 "
                         ],
                         [
@@ -76,9 +63,8 @@ You must strictly map the extracted data to the schema and return only the JSON 
                             'content' => $prompt
                         ]
                     ],
-                    'temperature' => 0.1, // Low temperature for consistent output
+                    'temperature' => 0.0, // Absolute minimum for maximum determinism
                 ]);
-
             if ($response->failed()) {
                 throw new Exception("LLM API call failed: " . $response->body());
             }
@@ -87,6 +73,7 @@ You must strictly map the extracted data to the schema and return only the JSON 
             
             // Attempt to clean markdown if the LLM ignored instructions
             $cleanContent = $this->cleanJsonResponse($content);
+            Log::info("LLM Clean Content: " . $cleanContent);
             
             $data = json_decode($cleanContent, true);
 
@@ -105,9 +92,22 @@ You must strictly map the extracted data to the schema and return only the JSON 
     /**
      * Build the prompt based on requirements.
      */
-    protected function buildPrompt(string $chunk, string $schema): string
+    protected function buildPrompt(string $chunk, string $schema, array $rules = []): string
     {
-        return "Schema:\n{$schema}\n\nText:\n{$chunk}\n\nReturn the extracted data as JSON matching the schema above.";
+        $prompt = "### JSON SCHEMA\n{$schema}\n\n";
+        
+        if (!empty($rules)) {
+            $prompt .= "### EXTRACTION GUIDELINES\n";
+            foreach ($rules as $index => $rule) {
+                $prompt .= ($index + 1) . ". {$rule}\n";
+            }
+            $prompt .= "\n";
+        }
+        
+        $prompt .= "### INPUT TEXT\n{$chunk}\n\n";
+        $prompt .= "Return the extracted data as a single JSON object matching the schema and guidelines above.";
+
+        return $prompt;
     }
 
     /**

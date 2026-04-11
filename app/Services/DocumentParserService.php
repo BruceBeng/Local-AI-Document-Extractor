@@ -204,6 +204,9 @@ class DocumentParserService
      */
     protected function normalizeText(string $text): string
     {
+        // Ensure UTF-8 and remove invalid sequences
+        $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+        
         // Remove extra whitespace and line breaks
         $text = preg_replace('/\s+/', ' ', $text);
         return trim($text);
